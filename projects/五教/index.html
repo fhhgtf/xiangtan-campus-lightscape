@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <base href="../../">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>五教 · 独立预览</title>
+  <script type="importmap">{"imports":{"three":"./assets/vendor/three-0.169.0/three.module.js","three/addons/":"./assets/vendor/three-0.169.0/addons/"}}</script>
+  <link rel="stylesheet" href="src/teaching-view.css">
+</head>
+<body>
+  <canvas id="view" data-building="teaching5" aria-label="湘潭理工学院第五教学楼三维模型，可拖动旋转和滚轮缩放"></canvas>
+  <header><small>湘潭理工学院</small><h1>第五教学楼</h1><p>五层教学楼 · 航拍实景复原</p></header>
+  <div class="links"><a href="scene-studio.html?id=teaching5">编辑五教 ↗</a><a href="index.html?v=spatial-32&amp;landmark=teaching5">返回校园 ↗</a></div>
+  <p id="status" role="status">正在载入五教…</p>
+  <p class="hint">左键旋转 · 滚轮缩放 · 右键平移</p>
+  <nav aria-label="建筑视角"><button data-view="perspective" aria-pressed="true">透视</button><button data-view="front" aria-pressed="false">正面</button><button data-view="back" aria-pressed="false">背面</button><button data-view="left" aria-pressed="false">左侧</button><button data-view="right" aria-pressed="false">右侧</button><button data-view="court" aria-pressed="false">内院</button><button data-view="gallery" aria-pressed="false">走廊</button><button data-view="stairs" aria-pressed="false">台阶</button><button data-view="top" aria-pressed="false">俯视</button><button id="reset">复位</button></nav>
+  <script type="module" src="src/teaching-3.js"></script>
+</body>
+</html>
