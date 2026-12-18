@@ -1,0 +1,28 @@
+dist/
+.game-builder/state/
+.game-builder/covers/
+.game-builder/artifacts/
+.game-builder/reference/
+
+# Local runtime, exports and unrelated workspace material
+.game-builder/
+node_modules/
+*.zip
+叶巡材料/
+tool-access-check.txt
+.env
+.env.*
+!.env.example
+# Original panorama downloads are local evidence caches
+assets/references/pano-2023/s??_*.jpg
+assets/references/pano-2023/scene*_hotspot_*.png
+assets/references/pano-2023/index.html
+# Generated browser evidence is reproducible
+checks/*.png
+checks/*.jpg
+
+checks/*-run.log
+checks/*-baseline.sha256
+data/spatial-user.json*
+guide-layer/data/guide.json
+guide-layer/data/guide.json.*

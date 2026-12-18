@@ -1,0 +1,16 @@
+import * as THREE from 'three';
+export function createPhotoRunningTrack({config,mats,box,landmark}){
+ const group=new THREE.Group();group.name='stadium';group.position.set(config.x,0,config.z);group.rotation.y=config.rotationY;group.userData.category='sports';
+ const w=config.width,d=config.depth,lanes=8,laneWidth=.72;
+ function oval(width,depth){const r=width/2,h=(depth-width)/2,s=new THREE.Shape();s.moveTo(r,-h);s.lineTo(r,h);s.absarc(0,h,r,0,Math.PI,false);s.lineTo(-r,-h);s.absarc(0,-h,r,Math.PI,2*Math.PI,false);return s;}
+ function surface(shape,y,material,name){const geo=new THREE.ShapeGeometry(shape,64);geo.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(geo,material);mesh.name=name;mesh.position.y=y;mesh.receiveShadow=true;group.add(mesh);return mesh;}
+ surface(oval(w,d),.18,new THREE.MeshLambertMaterial({color:0xaf685b,flatShading:true}),'stadium-eight-lane-running-surface');
+ surface(oval(w-2*lanes*laneWidth,d-2*lanes*laneWidth),.205,mats.grass,'stadium-open-green-infield');
+ for(let i=0;i<=lanes;i++){const points=oval(w-2*i*laneWidth,d-2*i*laneWidth).getPoints(144).map(p=>new THREE.Vector3(p.x,.224,-p.y));const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0xe8dfcf}));line.name='stadium-lane-boundary-'+i;group.add(line);}
+ const fw=w-2*lanes*laneWidth-3.8,fd=d-w+6.0;for(let i=0;i<10;i++){const m=new THREE.MeshLambertMaterial({color:i%2?0x4e8c66:0x548765,flatShading:true});box(group,0,.214,-fd/2+(i+.5)*fd/10,fw,.012,fd/10,m,false).name='stadium-pitch-stripe';}
+ const segments=[];function line(a,b){segments.push(...a,...b);}function rectangle(x0,x1,z0,z1){line([x0,.236,z0],[x1,.236,z0]);line([x1,.236,z0],[x1,.236,z1]);line([x1,.236,z1],[x0,.236,z1]);line([x0,.236,z1],[x0,.236,z0]);}rectangle(-fw/2,fw/2,-fd/2,fd/2);line([-fw/2,.236,0],[fw/2,.236,0]);for(const side of [-1,1])rectangle(-fw*.29,fw*.29,side*fd/2,side*(fd/2-7));const circle=[];for(let i=0;i<=64;i++){const a=i*Math.PI*2/64;circle.push(new THREE.Vector3(Math.cos(a)*3.4,.236,Math.sin(a)*3.4));}const centreCircle=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(circle),new THREE.LineBasicMaterial({color:0xf0ebdb}));centreCircle.name='stadium-centre-circle';group.add(centreCircle);
+ for(let i=0;i<9;i++)line([w/2-i*laneWidth,.238,fd*.22],[w/2-(i+1)*laneWidth,.238,fd*.22]);const markings=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(segments,3)),new THREE.LineBasicMaterial({color:0xf1ecdb}));markings.name='stadium-pitch-and-start-markings';group.add(markings);
+ for(const side of [-1,1]){const z=side*fd/2;for(const x of [-2.1,2.1])box(group,x,1.2,z,.09,2,.09,mats.trim,false).name='stadium-goalpost';box(group,0,2.18,z,4.25,.09,.09,mats.trim,false).name='stadium-goal-crossbar';}
+ group.userData.photoRefinement={source:'user photograph 4',lanes:8,adjacentGrandstand:'east-long-building',width:w,depth:d,dimensionsEstimated:true};
+ landmark('stadium','东侧田径运动场','ATHLETICS TRACK','运动场地','按你提供的看台与跑道照片细化八道红色环形跑道、中央足球场和场线；西侧长条体为带桁架顶棚的阶梯看台。跑道与看台重新按同一轴线衔接，平面尺寸为照片和现有地块的比例估算。',[config.x,3,config.z],{position:[config.x+65,75,config.z+75],target:[config.x,0,config.z]},group,{});return group;
+}

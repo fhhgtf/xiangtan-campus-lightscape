@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {createGuideServer} from '../server.mjs';
+test('independent API validates publication, authorship, isolation and persistence',async()=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'guide-layer-test-')),file=path.join(dir,'data.json'),{server}=await createGuideServer({storeFile:file});await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+  const api=async(route,body,headers={})=>{const r=await fetch(base+'/api/v1/'+route,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...headers},...(body?{body:JSON.stringify(body)}:{})});return{status:r.status,data:await r.json()};};
+  try{
+    assert.equal((await api('spaces/demo-garden/admin/data')).status,403);
+    assert.equal((await api('spaces',null,{Origin:'https://attacker.invalid'})).status,403);
+    const h={'X-Guide-Admin':(await api('admin/session')).data.token},route='spaces/demo-garden/';
+    const bundle=(await api(route+'admin/data',null,h)).data;
+    const draft={...bundle.cards[0],id:'test-draft',title:'<img src=x onerror=alert(1)>',status:'draft'};
+    assert.equal((await api(route+'admin/cards',draft,h)).status,200);
+    assert.ok(!(await api(route+'bundle')).data.cards.some(c=>c.id==='test-draft'));
+    assert.equal((await api(route+'admin/cards',{...draft,status:'published'},h)).status,200);
+    assert.ok((await api(route+'bundle')).data.cards.some(c=>c.id==='test-draft'));
+    assert.equal((await api(route+'admin/cards',{...draft,sourceUrl:'javascript:alert(1)'},h)).status,400);
+    assert.equal((await api(route+'admin/cards',{...draft,placeId:'unknown'},h)).status,400);
+    assert.equal((await api(route+'admin/remove',{kind:'places',id:'welcome'},h)).status,409);
+    const second={...bundle,space:{...bundle.space,id:'second-test',name:'第二空间'}};assert.equal((await api('admin/spaces',{bundle:second,createOnly:true},h)).status,200);
+    assert.equal((await api('admin/spaces',{space:{...second.space,coordinateSystem:'wgs84',background:''},createOnly:false},h)).status,409);
+    const a=(await api(route+'room/join',{room:'same-room'})).data,b=(await api(route+'room/join',{room:'same-room'})).data,c=(await api('spaces/second-test/room/join',{room:'same-room'})).data;
+    await api(route+'room/position',{...a,point:[-77,58],source:'simulation'});await api(route+'room/position',{...b,point:[-78,58]});await api('spaces/second-test/room/position',{...c,point:[-77,58]});
+    const read=async(s,prefix=route)=>(await api(prefix+'room?id='+s.id,null,{'X-Guide-Session':s.token}));
+    assert.equal((await read(a)).data.peers.length,1);assert.equal((await read(c,'spaces/second-test/')).data.peers.length,0);
+    assert.equal((await read(a,'spaces/second-test/')).status,401);
+    await api(route+'room/note',{...a,point:[-77,58],text:'共同探索'});let notes=(await read(b)).data.notes;assert.equal(notes.length,1);assert.equal((await api(route+'room/remove-note',{...b,noteId:notes[0].id})).status,403);
+    await api(route+'room/remove-note',{...a,noteId:notes[0].id});assert.equal((await read(b)).data.notes.length,0);
+    await api(route+'room/leave',a);assert.equal((await read(b)).data.peers.length,0);
+    for(const url of ['/data/guide.json','/storage.mjs','/package.json','/assets/../server.mjs'])assert.equal((await fetch(base+url)).status,404);
+    const embed=await fetch(base+'/embed.html?spaceId=demo-garden');assert.ok(embed.headers.get('content-security-policy').includes('frame-ancestors'));
+    assert.equal((await fetch(base+'/sdk.js')).headers.get('access-control-allow-origin'),'*');
+    const manifest=(await api(route+'offline-manifest')).data.files;assert.ok(manifest.every(f=>!f.includes('campus')&&!f.includes('three')));
+    const disk=JSON.parse(await fs.readFile(file));assert.ok(disk.spaces[0].cards.some(c=>c.id==='test-draft'));assert.equal(disk.spaces.length,3);
+    const restarted=await createGuideServer({storeFile:file});assert.equal(restarted.store.read().spaces.length,3);restarted.server.emit('close');
+  }finally{await new Promise(r=>server.close(r));await fs.rm(dir,{recursive:true,force:true});}
+});

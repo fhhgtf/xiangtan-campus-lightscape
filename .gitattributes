@@ -1,0 +1,15 @@
+campus-ridge/review/*.webm filter=lfs diff=lfs merge=lfs -text
+campus-diorama/review/*.mp4 filter=lfs diff=lfs merge=lfs -text
+campus-diorama/review/*.webm filter=lfs diff=lfs merge=lfs -text
+campus-matte/*.blend filter=lfs diff=lfs merge=lfs -text
+campus-matte/*.bin filter=lfs diff=lfs merge=lfs -text
+campus-matte/review/*.webm filter=lfs diff=lfs merge=lfs -text
+campus-ridge/*.blend filter=lfs diff=lfs merge=lfs -text
+campus-diorama/*.blend filter=lfs diff=lfs merge=lfs -text
+campus-diorama/*.bin filter=lfs diff=lfs merge=lfs -text
+campus-diorama/*.zip filter=lfs diff=lfs merge=lfs -text
+campus-matte/review/*.mp4 filter=lfs diff=lfs merge=lfs -text
+campus-ridge/*.bin filter=lfs diff=lfs merge=lfs -text
+campus-ridge/*.zip filter=lfs diff=lfs merge=lfs -text
+campus-ridge/review/*.mp4 filter=lfs diff=lfs merge=lfs -text
+terrain-base-20261214/*.zip filter=lfs diff=lfs merge=lfs -text

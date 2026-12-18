@@ -1,0 +1,7 @@
+export function initialStore() {
+  const time=new Date().toISOString();
+  const space={id:'demo-garden',name:'微光展园',description:'独立导览示例 · 以下地点与资料均为示意，可在后台替换。',coordinateSystem:'local',metersPerUnit:1,bounds:[[-130,-100],[130,100]],center:[0,0],background:'/assets/garden.svg',allowedOrigins:['http://127.0.0.1:4173','http://localhost:4173'],anchors:[]};
+  const places=[{id:'welcome',name:'迎风入口',point:[-78,58],radius:24},{id:'pavilion',name:'光影展亭',point:[-48,-22],radius:28},{id:'garden',name:'草木花园',point:[67,-32],radius:28},{id:'reading',name:'林下阅读角',point:[62,52],radius:26}];
+  const summaries=['从这里开始，向空间投放第一张知识卡片。','一处地点可以承载建筑、故事、人物和时间线。','经过地点时，资料会出现在你的身边。','让信息留在它发生的地方，而不是藏在菜单里。'];
+  return {version:1,migrations:{},spaces:[{space,places,cards:places.map((p,i)=>({id:'demo-'+p.id,placeId:p.id,type:['导览','建筑','风景','服务'][i],title:['每一处，都有值得发现的故事','一座展亭，不止一个故事','走近一点，知识自然出现','把你的发现，留在此处'][i],summary:summaries[i],body:'这是可编辑的演示资料，并非真实景点或历史事实。你可以在独立后台创建地点，补充说明、时间和可靠来源，然后发布。地图、虚拟场景和真实 GPS 可以使用同一套导览服务。',time:'演示',sourceLabel:'系统示例资料',sourceUrl:'',verification:'demo',status:'published',updatedAt:time})),zones:[{id:'demo-maintenance',name:'维护区域（示意）',kind:'caution',confirmed:false,enabled:true,reason:'演示范围提示，不代表现实通行规定。',geometry:{type:'circle',center:[-2,-48],radius:20}}]}, {space:{id:'geo-walk',name:'真实地点导览',description:'开启定位查看当前位置；请先在后台录入真实地点与已核实资料。',coordinateSystem:'wgs84',metersPerUnit:1,center:[112.9388,28.2282],allowedOrigins:[],anchors:[]},places:[],cards:[],zones:[]}]};
+}

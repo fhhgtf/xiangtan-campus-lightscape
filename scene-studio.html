@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>场景工作台 · 湘潭理工学院</title>
+<link rel="stylesheet" href="scene-studio.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three-0.169.0/three.module.js","three/addons/":"./assets/vendor/three-0.169.0/addons/"}}</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="scene-studio.html"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 3 37 12 20 21 3 12Z" fill="#cbf6c3"/><path d="m3 18 17 9 17-9M3 25l17 9 17-9" stroke="#cbf6c3" stroke-width="3.5" stroke-linejoin="round"/></svg><span>场景工作台<small>湘潭理工学院</small></span></a>
+  <nav><button id="directory-toggle" aria-controls="directory">场景目录</button><a href="knowledge-admin.html">地点知识</a><a id="campus" href="index.html" target="_blank" rel="noopener">查看校园 ↗</a></nav>
+  <div class="actions"><span id="state" role="status">正在连接</span><button id="save" disabled>保存草稿</button><button class="primary" id="publish" disabled>投放到校园</button></div>
+</header>
+<main>
+  <aside class="directory" id="directory">
+    <div class="side-top"><h2>场景目录 <small id="count"></small></h2>
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="搜索楼名或教室号" aria-label="搜索楼名或教室号"></label>
+    <div class="filters" id="filters"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="draft">草稿</button><button data-filter="live">已投放</button></div></div>
+    <nav id="places" aria-label="校园场景"></nav>
+  </aside>
+  <section class="stage">
+    <canvas id="view" aria-label="可旋转和缩放的独立三维场景"></canvas>
+    <div class="heading"><div class="eyebrow" id="crumb">湘潭理工学院</div><h1 id="title">载入场景…</h1><span id="subtitle"></span></div>
+    <div class="tools"><button id="compare" aria-pressed="false">对比原版</button><button id="copy" title="复制独立页面地址">复制链接</button></div>
+    <div class="views" id="views"><button data-view="perspective" aria-pressed="true">透视</button><button data-view="front">正面</button><button data-view="back">背面</button><button data-view="stairs" title="入口楼梯近景" hidden>楼梯</button><button data-view="lake" hidden>湖侧</button><button data-view="site" hidden>场地</button><button data-view="left" hidden>左侧</button><button data-view="right" hidden>右侧</button><button data-view="court" hidden>内院</button><button data-view="gallery" hidden>走廊</button><button data-view="top">俯视</button><button id="fit" title="重新居中" aria-label="重新居中"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <div class="hint">拖动旋转 <i>·</i> 滚轮缩放 <i>·</i> 右键平移</div>
+    <div class="compass" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 34 24 24V4m0 20 18 10" stroke="#658e87" stroke-width="1.5" fill="none"/><circle cx="24" cy="24" r="3" fill="#167a69"/><circle cx="24" cy="4" r="2" fill="#40877d"/><circle cx="6" cy="34" r="2" fill="#e39968"/><circle cx="42" cy="34" r="2" fill="#4781bd"/></svg></div>
+    <div id="notice" role="status" hidden></div>
+  </section>
+  <aside class="inspector" id="inspector">
+    <div class="panel-title"><h2>编辑场景</h2><button class="quiet" id="reset">恢复原版</button></div>
+    <div id="binding" hidden><h3>关联校园楼体</h3><select id="target" aria-label="选择对应的未命名楼体"></select><p id="target-note"></p><a id="locate" target="_blank" rel="noopener" hidden>在总图核对位置 ↗</a></div>
+    <div id="rooms" hidden></div>
+    <div id="options"></div>
+    <div class="versions"><h3>当前版本</h3><p id="history">保存草稿后，只有你可以在后台查看。投放后，刷新校园即可看到修改。</p><div><button id="restore" hidden>载入已投放版</button><button class="danger" id="withdraw" hidden>撤回投放</button></div></div>
+  </aside>
+</main>
+<dialog id="confirm"><form method="dialog"><h2 id="question"></h2><p id="explain"></p><div><button value="cancel">取消</button><button id="accept" class="primary" value="confirm">确认投放</button></div></form></dialog>
+<script type="module" src="src/scene-studio.js"></script>
+</body></html>

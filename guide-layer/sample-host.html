@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>普通网页接入示例 · 迹间</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"></head><body><main style="max-width:700px;margin:12vh auto;padding:24px"><span class="eyebrow">A HOST, NOT THE PRODUCT</span><h1 style="font-size:34px;margin:18px 0">这是一个普通网页。</h1><p>没有 Three.js，没有校园模型。右下角的独立导览层可以接收这个网页的位置，也可以被完整移除。</p><p><button id="walk" class="primary">模拟走到光影展亭</button> <button id="inspect">点选花园资料</button> <button id="remove">移除导览层</button></p><p id="host-status" class="notice">正在接入…</p></main><script type="module">
+import {createGuide} from './sdk.js';
+const guide=createGuide({spaceId:'demo-garden',onNavigate:({placeId})=>document.querySelector('#host-status').textContent='宿主收到前往事件：'+placeId});
+window.demoGuide=guide;
+guide.ready.then(()=>document.querySelector('#host-status').textContent='接入成功；网页内容与导览层相互独立。').catch(e=>document.querySelector('#host-status').textContent=e.message);
+document.querySelector('#walk').onclick=()=>guide.setPosition({coordinateSystem:'local',point:[-48,-22],timestamp:Date.now(),source:'simulation'});
+document.querySelector('#inspect').onclick=()=>guide.inspectPlace('garden');
+document.querySelector('#remove').onclick=()=>{guide.destroy();document.querySelector('#host-status').textContent='已移除，网页仍可正常使用。';};
+</script></body></html>

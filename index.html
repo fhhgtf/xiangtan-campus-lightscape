@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a1728" />
+    <meta name="description" content="湘潭理工学院全景式校园导览，探索建筑、光影和彩蛋" />
+    <link rel="icon" href="data:," />
+    <title>湘潭理工学院 · 校园漫游</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="scene-host.css?v=scene-3d-34" />
+    <link rel="stylesheet" href="scene-analysis.css?v=recognition-1" />
+    <link rel="stylesheet" href="panorama-guide.css?v=spatial-32" />
+    <link rel="stylesheet" href="spatial-guide.css?v=spatial-32" />
+    <script type="importmap">
+      {"imports":{"three":"./assets/vendor/three-0.169.0/three.module.js","three/addons/":"./assets/vendor/three-0.169.0/addons/"}}
+    </script>
+  </head>
+  <body data-visual-theme="cool">
+    <main class="experience" aria-label="湘潭理工学院校园虚拟漫游">
+      <div class="scene-frame">
+        <canvas id="scene" aria-label="可交互的 3D 校园场景"></canvas>
+        <div class="scene-vignette" aria-hidden="true"></div>
+
+        <header class="topbar">
+          <a class="brand" href="#" aria-label="湘潭理工学院校园漫游首页">
+            <span class="brand-mark" aria-hidden="true"><span>湘</span></span>
+            <span class="brand-copy"><strong>湘潭理工学院</strong><small>Xiangtan Institute of Technology</small></span>
+          </a>
+          <div class="topbar-center"><span class="live-dot"></span><span>校园漫游</span><span class="topbar-divider">/</span><span class="topbar-muted">光影校园</span></div>
+          <div class="topbar-actions">
+            <span class="weather-chip"><span aria-hidden="true">☾</span><span>夜间漫游</span><span class="weather-temp" id="theme-status">冷蓝夜景</span></span>
+            <button class="icon-button help-button" id="open-intro" type="button" aria-label="打开校园简介" title="校园简介">?</button>
+          </div>
+        </header>
+
+        <aside class="info-panel panel is-closed" id="info-panel" aria-label="地标介绍">
+          <button class="panel-close" id="close-info" type="button" aria-label="关闭地标介绍">×</button>
+          <div class="eyebrow"><span class="eyebrow-square"></span><span id="landmark-category">校园总览</span></div>
+          <h1 id="landmark-title">新图布局 · 校园总图</h1>
+          <p class="landmark-en" id="landmark-en">CAMPUS MAP LAYOUT</p>
+          <p class="landmark-description" id="landmark-description">地图参照你提供的截图重排。绿色为草坪，深灰为道路，灰白为建筑；方向以图面上下左右对照，截图未标指南针。</p>
+          <div class="panel-rule"></div>
+          <div class="campus-facts">
+            <div><span class="fact-icon" aria-hidden="true">◈</span><span><b>人文 · 理工</b><small>知行合一 · 求实创新</small></span></div>
+            <div><span class="fact-icon green" aria-hidden="true">⌁</span><span><b>参考图布局</b><small>草坪 · 道路 · 建筑</small></span></div>
+          </div>
+          <button class="text-link" id="open-intro-card" type="button">认识湘理 <span aria-hidden="true">↗</span></button>
+        </aside>
+
+        <aside class="site-legend panel" aria-label="校园地块图例">
+          <span class="legend-title">校园地景</span>
+          <div class="legend-items"><span><i class="legend-grass"></i>绿地</span><span><i class="legend-road"></i>道路</span><span><i class="legend-building"></i>楼宇</span></div>
+          <small>沿光影探索校园</small>
+        </aside>
+        <div class="north-marker panel" id="north-marker" aria-label="地图正北朝上" hidden><span aria-hidden="true">↑</span><strong>N</strong><small>正北</small></div>
+
+        <div class="scene-hint" id="scene-hint" role="status"><span class="mouse-glyph" aria-hidden="true">⌖</span>左键旋转 <i>·</i> 按住滚轮拖动平移 <i>·</i> 滚动滚轮缩放</div>
+
+        <nav class="camera-dock panel" aria-label="预设镜头">
+          <div class="dock-heading"><span>镜头切换</span><span class="dock-kicker">SCENES <i>08</i></span></div>
+          <div class="scene-presets" role="group" aria-label="选择校园镜头">
+            <button class="preset active" data-preset="nightCore" type="button"><span class="preset-icon icon-spark" aria-hidden="true">✧</span><span>星夜核心</span></button>
+            <button class="preset" data-preset="overview" type="button"><span class="preset-icon icon-gate" aria-hidden="true"><i></i><i></i><i></i></span><span>校园全景</span></button>
+            <button class="preset" data-preset="map" type="button"><span class="preset-icon icon-book" aria-hidden="true"><i></i><i></i></span><span>地图俯视</span></button>
+            <button class="preset" data-preset="gate" type="button"><span class="preset-icon icon-gate" aria-hidden="true"><i></i><i></i><i></i></span><span>南校门</span></button>
+            <button class="preset" data-preset="library" type="button"><span class="preset-icon icon-book" aria-hidden="true"><i></i><i></i></span><span>图书馆</span></button>
+            <button class="preset" data-preset="stadium" type="button"><span class="preset-icon icon-track" aria-hidden="true"><i></i><i></i><i></i></span><span>运动场</span></button>
+            <button class="preset" data-preset="lake" type="button"><span class="preset-icon icon-lake" aria-hidden="true"><i></i><i></i></span><span>理工湖</span></button>
+            <button class="preset" data-preset="dorm" type="button"><span class="preset-icon icon-dorm" aria-hidden="true"><i></i><i></i><i></i></span><span>宿舍区</span></button>
+          </div>
+        </nav>
+
+        <section class="utility-panel panel" aria-label="漫游控制">
+          <div class="utility-head"><span>光影与漫游</span><span class="setting-led" aria-hidden="true"></span></div>
+          <div class="visual-theme-switch" id="visual-theme-switch" role="group" aria-label="选择校园画面色调">
+            <button type="button" class="visual-theme-button" data-visual-theme="cool" aria-pressed="true"><span class="theme-swatch cool-swatch" aria-hidden="true"></span><span>冷蓝夜景</span></button>
+            <button type="button" class="visual-theme-button" data-visual-theme="warm" aria-pressed="false"><span class="theme-swatch warm-swatch" aria-hidden="true"></span><span>暖金夜景</span></button>
+          </div>
+          <label class="time-control" for="time-slider"><span class="time-label"><span aria-hidden="true">◐</span> 昼夜光线</span><output id="time-value" for="time-slider">20:00</output></label>
+          <input id="time-slider" type="range" min="0" max="100" step="0.5" value="37.5" aria-label="调整校园昼夜时间" />
+          <div class="time-range"><span>06:00</span><span>12:00</span><span>18:00</span><span>22:00</span></div>
+          <div class="utility-actions">
+            <button class="secondary-button" id="pause-button" type="button"><span class="pause-symbol" aria-hidden="true">Ⅱ</span><span>暂停动画</span></button>
+            <button class="secondary-button tour-button" id="tour-button" type="button"><span aria-hidden="true">▷</span><span>自动巡游</span></button>
+          </div>
+          <button class="roam-button" id="roam-button" type="button"><span aria-hidden="true">⌖</span> 自由漫游 <span class="arrow" aria-hidden="true">↗</span></button>
+          <div class="nav-control">
+            <label class="nav-label" for="destination-select">快速导航</label>
+            <div class="nav-row">
+              <select id="destination-select" aria-label="选择校园目的地">
+                <option value="gate">正在加载校园地标…</option>
+              </select>
+              <button id="navigate-button" type="button" aria-label="前往所选地标">→</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="landmark-labels" id="landmark-labels" aria-hidden="true"></div>
+
+        <div class="floor-panel panel" id="floor-panel" aria-label="教学楼楼层控制">
+          <span class="floor-title">教学楼剖面</span>
+          <div class="floor-options" role="group" aria-label="选择展示的教学楼楼层">
+            <button type="button" class="floor-button active" data-floor="0">整栋</button>
+            <button type="button" class="floor-button" data-floor="1">1F</button>
+            <button type="button" class="floor-button" data-floor="2">2F</button>
+            <button type="button" class="floor-button" data-floor="3">3F</button>
+            <button type="button" class="floor-button" data-floor="4">4F</button>
+            <button type="button" class="floor-button" data-floor="5">5F</button>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+        <section class="modal-backdrop" id="intro-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+          <div class="intro-modal panel">
+            <button class="panel-close modal-close" id="close-intro" type="button" aria-label="关闭校园简介">×</button>
+            <div class="modal-emblem" aria-hidden="true">湘</div>
+            <p class="eyebrow modal-eyebrow">XIANGTAN INSTITUTE OF TECHNOLOGY</p>
+            <h2 id="modal-title">全景式引导与彩蛋探索</h2>
+            <p>搜索目的地或点击校园建筑，沿青蓝路线探索湘理。全景式引导可自由旋转与缩放；跟随式引导会跟随模拟人物沿道路前进。点击“开始导航”开始步行，再次点击可暂停。</p>
+            <p>探索南门、吉时雨和理工湖日落并收藏彩蛋。右侧地图可点选目的地；“漫游设置”可调昼夜与色调，“更多镜头”可查看校园总图及建筑近景。二教、三教支持楼层剖切。<a href="training-building.html">独立查看实训楼</a></p>
+            <p class="modal-note">校园依照提供的地图与照片构建，位置、尺寸和步行距离用于导览示意。地图沿用参考图朝向，尚未确认的名称与位置保留“待核实”标注。</p>
+            <p><a class="reference-link" href="assets/campus-layout-20261208.png" target="_blank" rel="noopener">查看本次布局参考图 ↗</a> · <a class="reference-link" href="assets/campus-buildings-reference.svg" target="_blank" rel="noopener">查看建筑轮廓线稿 ↗</a> · <a class="reference-link" href="https://pano.scxai.top/" target="_blank" rel="noopener">2023 校园全景 ↗</a></p>
+            <button class="primary-button" id="start-explore" type="button">开始探索 <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <div class="loading-screen" id="loading-screen" aria-live="polite">
+          <div class="loading-emblem" aria-hidden="true">湘</div>
+          <p class="loading-title">沿着光，走进湘理</p>
+          <div class="loading-bar"><span></span></div>
+          <span class="loading-caption">EXPLORE THE CAMPUS · <i>校园漫游</i></span>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="src/panorama-main.js?v=scene-3d-34"></script>
+  </body>
+</html>
